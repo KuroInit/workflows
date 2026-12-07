@@ -8,7 +8,7 @@ Needs Rex, Claude Code, `gh` (logged in), and whichever worker CLI you pick. mac
 
 ```bash
 npx skills add -g -y campfireshuffle/rex-teams   # once
-git clone https://github.com/KuroInit/software-factory && software-factory/install.sh
+git clone https://github.com/KuroInit/workflows && workflows/software-factory/install.sh
 ```
 
 `install.sh` lets you pick each role's CLI, model and effort from lists (arrow keys or j/k, Enter), then links everything into place. Re-run it any time to change your answers; your previous answers are the defaults. `install.sh --defaults` skips the questions.
@@ -22,7 +22,7 @@ git clone https://github.com/KuroInit/software-factory && software-factory/insta
 ## Upgrade
 
 ```bash
-git -C software-factory pull && software-factory/install.sh
+git -C workflows pull && workflows/software-factory/install.sh
 ```
 
 Coming from the first version (an `alias sf=...` in your shell config and `~/.codex/sf-coder.config.toml` / `sf-tester.config.toml`): delete that alias and those two files. `bin/sf` and the shared `sf-worker` profile replace them.
