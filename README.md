@@ -8,11 +8,14 @@ A workflow pairs an orchestrator with workers you can watch in separate Rex pane
 
 ## Install
 
+Check each flow's README for prerequisites before installing, whether you use the top-level installer or install a single flow.
+
 ```bash
+npx skills add -g -y campfireshuffle/rex-teams   # once, for Software Factory
 git clone https://github.com/KuroInit/workflows && workflows/install.sh
 ```
 
-The installer asks which flows to install. Use `--defaults` to install all flows without prompts. To install just one, run `workflows/<flow>/install.sh` and check that flow's README for prerequisites.
+The installer lists the flows and asks which ones to install. Use `--defaults` to install all flows without prompts. To install just one, run `workflows/<flow>/install.sh`.
 
 ## Upgrade
 
@@ -20,7 +23,13 @@ The installer asks which flows to install. Use `--defaults` to install all flows
 git -C workflows pull && workflows/install.sh
 ```
 
-If you're upgrading from the old Software Factory layout, reinstalling that flow re-points the installed links to `software-factory/`.
+An existing clone from before the rename still has its old folder name. Close any running Software Factory sessions before pulling: `sf` and `/sf` won't work between the pull and reinstall. Run the installer immediately after pulling and select Software Factory to repair the links:
+
+```bash
+git -C software-factory pull && software-factory/install.sh
+```
+
+Use your clone's folder name in both places if it differs.
 
 ## Add a flow
 

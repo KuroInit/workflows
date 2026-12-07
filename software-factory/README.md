@@ -25,6 +25,14 @@ git clone https://github.com/KuroInit/workflows && workflows/software-factory/in
 git -C workflows pull && workflows/software-factory/install.sh
 ```
 
+An existing clone from before the rename still has its old folder name. Close any running Software Factory sessions before pulling: `sf` and `/sf` won't work between the pull and reinstall. Run the installer immediately after pulling and select Software Factory to repair the links:
+
+```bash
+git -C software-factory pull && software-factory/install.sh
+```
+
+Use your clone's folder name in both places if it differs.
+
 Coming from the first version (an `alias sf=...` in your shell config and `~/.codex/sf-coder.config.toml` / `sf-tester.config.toml`): delete that alias and those two files. `bin/sf` and the shared `sf-worker` profile replace them.
 
 ## Roles and what you can change
