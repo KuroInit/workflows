@@ -95,7 +95,7 @@ Don't start those sessions with `bypassPermissions`, because that skips the prom
 - If `~/.config/software-factory/env` exists, it loads only that file (`KEY=value` lines; `chmod 600` it). That's faster and skips anything noisy in your shell startup.
 - Otherwise it runs the worker through your login shell (`$SHELL -l -i`, for zsh and bash), so your usual startup files set the keys. Other shells run the worker directly.
 
-Generated per machine: `~/.config/software-factory/{config.sh,workers.md}` and `~/.local/state/sf/`. To uninstall, delete those, the symlinks above and `~/.codex/sf-worker.config.toml`.
+Generated per machine: `~/.config/software-factory/{config.sh,workers.md}` and `~/.local/state/sf/`. To uninstall, run `software-factory/uninstall.sh` (or the top-level `uninstall.sh`). It removes the symlinks above that point into this clone, the Codex profile copy, `config.sh` and `workers.md`. It keeps `~/.config/software-factory/env`, `~/.local/state/sf/` and any `sf/*` worktrees. Delete those yourself if you want them gone.
 
 ## Not included
 
