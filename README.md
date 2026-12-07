@@ -31,6 +31,10 @@ git -C software-factory pull && software-factory/install.sh
 
 Use your clone's folder name in both places if it differs.
 
+## Uninstall
+
+Run `workflows/uninstall.sh` to choose which flows to uninstall. Use `--defaults` to uninstall all flows without prompts. To uninstall just one, run `workflows/<flow>/uninstall.sh`. Each flow's uninstaller removes the files its installer creates (see the flow's README for the list) and leaves your clone in place.
+
 ## Add a flow
 
-Add a top-level folder with a `README.md` and an executable `install.sh` that accepts `--defaults` and is safe to re-run. Add a row to the table above.
+Add a top-level folder with a `README.md` and an executable `install.sh` that accepts `--defaults` and is safe to re-run. Add a row to the table above. A flow can also include an executable `uninstall.sh` that accepts `--defaults` and is safe to re-run. The top-level uninstaller picks it up automatically.
