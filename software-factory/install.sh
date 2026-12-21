@@ -11,9 +11,9 @@ ASK=1; [ "${1:-}" = "--defaults" ] && ASK=0
 
 # Built-in defaults, overridden by the previous run's answers.
 SF_ORCH_MODEL=opus;  SF_ORCH_EFFORT=high
-SF_CODER_CLI=codex;  SF_CODER_MODEL=gpt-6.2-sol; SF_CODER_EFFORT=medium; SF_CODER_CMD=
-SF_TESTER_CLI=codex; SF_TESTER_MODEL=gpt-6.2-sol; SF_TESTER_EFFORT=medium; SF_TESTER_CMD=
-SF_REVIEWER_MODEL=sonnet; SF_REVIEWER_EFFORT=high
+SF_CODER_CLI=pi;     SF_CODER_MODEL=classgw/gpt-6.2-sol; SF_CODER_EFFORT=medium; SF_CODER_CMD=
+SF_TESTER_CLI=codex; SF_TESTER_MODEL=gpt-6.3-astra; SF_TESTER_EFFORT=medium; SF_TESTER_CMD=
+SF_REVIEWER_CLI=codex; SF_REVIEWER_MODEL=gpt-6.3-astra; SF_REVIEWER_EFFORT=high; SF_REVIEWER_CMD=
 SF_GIT_MODEL=haiku
 # shellcheck disable=SC1090
 [ -f "$CONF" ] && . "$CONF"
@@ -60,16 +60,16 @@ codex_models() { # visible models from Codex's own catalog, so new ones show up 
   { command -v codex >/dev/null && command -v python3 >/dev/null && codex debug models 2>/dev/null | python3 -c '
 import json, sys
 print(" ".join(m["slug"] for m in json.load(sys.stdin)["models"] if m.get("visibility") == "list"))'; } \
-    || echo "gpt-6.2-sol gpt-6.2-astra gpt-6-luna"
+    || echo "gpt-6.3-astra gpt-6.2-sol gpt-6.2-astra gpt-6-luna"
 }
-worker() { # worker CODER|TESTER  -> asks for that role's CLI, model, effort
+worker() { # worker CODER|TESTER|REVIEWER  -> asks for that role's CLI, model, effort
   local R="$1" r; r=$(echo "$1" | tr 'A-Z' 'a-z')
   local cli="SF_${R}_CLI" prev
   prev="${!cli}"
   pick "$cli" "  CLI:" codex claude pi custom
   if [ "${!cli}" != "$prev" ]; then # switching CLI: previous model name won't apply
     printf -v "SF_${R}_EFFORT" medium # every CLI has medium; e.g. codex "ultra" is not a pi level
-    case "${!cli}" in codex) printf -v "SF_${R}_MODEL" gpt-6.2-sol ;; claude) printf -v "SF_${R}_MODEL" sonnet ;; pi) printf -v "SF_${R}_MODEL" '%s' '' ;; esac
+    case "${!cli}" in codex) printf -v "SF_${R}_MODEL" gpt-6.3-astra ;; claude) printf -v "SF_${R}_MODEL" sonnet ;; pi) printf -v "SF_${R}_MODEL" '%s' '' ;; esac
   fi
   case "${!cli}" in
     codex)  pick "SF_${R}_MODEL" "  $r model:" $(codex_models)
@@ -85,7 +85,7 @@ worker() { # worker CODER|TESTER  -> asks for that role's CLI, model, effort
     *) echo "unknown CLI for $r: ${!cli}" >&2; exit 1 ;;
   esac
 }
-cmd_for() { # cmd_for CODER|TESTER -> launch command for rex-teams spawn.lua
+cmd_for() { # cmd_for CODER|TESTER|REVIEWER -> launch command for rex-teams spawn.lua
   local R="$1" cli m e c
   cli="SF_${R}_CLI"; m="SF_${R}_MODEL"; e="SF_${R}_EFFORT"; c="SF_${R}_CMD"
   case "${!cli}" in
@@ -105,8 +105,7 @@ if [ "$ASK" = 1 ]; then
   pick SF_ORCH_MODEL "  model:" "${CLAUDE_MODELS[@]}"; pick SF_ORCH_EFFORT "  effort:" "${CLAUDE_EFFORTS[@]}"
   echo; echo "Coder (writes the code):"; worker CODER
   echo; echo "Tester (writes acceptance tests first, then checks the result):"; worker TESTER
-  echo; echo "Reviewer (reviews the finished branch with fresh eyes; always Claude Code, for its review skills):"
-  pick SF_REVIEWER_MODEL "  model:" "${CLAUDE_MODELS[@]}"; pick SF_REVIEWER_EFFORT "  effort:" "${CLAUDE_EFFORTS[@]}"
+  echo; echo "Reviewer (reviews the finished branch with fresh eyes):"; worker REVIEWER
   echo; echo "Git agent (always Claude Code, so the push/PR permission gate works):"
   pick SF_GIT_MODEL "  model:" "${CLAUDE_MODELS[@]}"
   echo
@@ -116,7 +115,8 @@ mkdir -p "$CONF_DIR"
 {
   echo "# Written by $SF/install.sh. Re-run it to change these."
   for v in SF_ORCH_MODEL SF_ORCH_EFFORT SF_CODER_CLI SF_CODER_MODEL SF_CODER_EFFORT SF_CODER_CMD \
-           SF_TESTER_CLI SF_TESTER_MODEL SF_TESTER_EFFORT SF_TESTER_CMD SF_REVIEWER_MODEL SF_REVIEWER_EFFORT SF_GIT_MODEL; do
+           SF_TESTER_CLI SF_TESTER_MODEL SF_TESTER_EFFORT SF_TESTER_CMD \
+           SF_REVIEWER_CLI SF_REVIEWER_MODEL SF_REVIEWER_EFFORT SF_REVIEWER_CMD SF_GIT_MODEL; do
     printf '%s=%q\n' "$v" "${!v}"
   done
 } > "$CONF"
@@ -132,7 +132,7 @@ Factory repo: \`$SF\`
 |---|---|---|
 | coder | \`$SF/roles/coder.md\` | \`$(cmd_for CODER)\` |
 | tester | \`$SF/roles/tester.md\` | \`$(cmd_for TESTER)\` |
-| reviewer | none (it runs as the \`reviewer\` agent) | \`$SF/bin/sf-run claude --agent reviewer --model $SF_REVIEWER_MODEL --effort $SF_REVIEWER_EFFORT --settings $SF/claude/settings.json\` |
+| reviewer | \`$SF/roles/reviewer.md\` | \`$(cmd_for REVIEWER)\` |
 | git | none (it runs as the \`git\` agent; put \`setup\`, \`commit\` or \`ship\` mode at the top of its task file) | \`$SF/bin/sf-run claude --agent git --model $SF_GIT_MODEL --effort low --settings $SF/claude/settings.json\` |
 EOF
 
@@ -146,7 +146,7 @@ for d in "$SF"/claude/skills/*/; do link "${d%/}" "$HOME/.claude/skills/$(basena
 link "$SF/bin/sf" "$HOME/.local/bin/sf"
 
 # Copied, not linked: Codex writes machine-local state (hook trust hashes) into the profile it loads.
-if [ "$SF_CODER_CLI" = codex ] || [ "$SF_TESTER_CLI" = codex ]; then
+if [ "$SF_CODER_CLI" = codex ] || [ "$SF_TESTER_CLI" = codex ] || [ "$SF_REVIEWER_CLI" = codex ]; then
   dst="${CODEX_HOME:-$HOME/.codex}/sf-worker.config.toml"
   mkdir -p "$(dirname "$dst")"; rm -f "$dst"; cp "$SF/codex/sf-worker.config.toml" "$dst" && echo "copied $dst"
 fi
