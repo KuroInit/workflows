@@ -11,7 +11,7 @@ ASK=1; [ "${1:-}" = "--defaults" ] && ASK=0
 
 # Built-in defaults, overridden by the previous run's answers.
 SF_ORCH_MODEL=opus;  SF_ORCH_EFFORT=high
-SF_CODER_CLI=codex;  SF_CODER_MODEL=gpt-6.3-astra; SF_CODER_EFFORT=medium; SF_CODER_CMD=
+SF_CODER_CLI=pi;     SF_CODER_MODEL=classgw/gpt-6.2-sol; SF_CODER_EFFORT=medium; SF_CODER_CMD=
 SF_TESTER_CLI=codex; SF_TESTER_MODEL=gpt-6.3-astra; SF_TESTER_EFFORT=medium; SF_TESTER_CMD=
 SF_REVIEWER_CLI=codex; SF_REVIEWER_MODEL=gpt-6.3-astra; SF_REVIEWER_EFFORT=high; SF_REVIEWER_CMD=
 SF_GIT_MODEL=haiku

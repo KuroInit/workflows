@@ -40,7 +40,7 @@ Coming from the first version (an `alias sf=...` in your shell config and `~/.co
 | Role | Runs on | Default | Configurable | Instructions |
 |---|---|---|---|---|
 | orchestrator (plan, route, light review) | Claude Code | Opus, high effort | model, effort | `claude/agents/orchestrator.md` |
-| coder | Codex, Claude Code, pi, or any CLI | Codex gpt-6.3-astra, medium | CLI, model, effort | `roles/coder.md` |
+| coder | Codex, Claude Code, pi, or any CLI | pi classgw/gpt-6.2-sol, medium | CLI, model, effort | `roles/coder.md` |
 | tester | Codex, Claude Code, pi, or any CLI | Codex gpt-6.3-astra, medium | CLI, model, effort | `roles/tester.md` |
 | reviewer (full branch review) | Codex, Claude Code, pi, or any CLI | Codex gpt-6.3-astra, high | CLI, model, effort | `roles/reviewer.md` |
 | git (worktree setup, commits, push + draft PR) | Claude Code | Haiku | model | `claude/agents/git.md` |
