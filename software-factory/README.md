@@ -40,14 +40,14 @@ Coming from the first version (an `alias sf=...` in your shell config and `~/.co
 | Role | Runs on | Default | Configurable | Instructions |
 |---|---|---|---|---|
 | orchestrator (plan, route, light review) | Claude Code | Opus, high effort | model, effort | `claude/agents/orchestrator.md` |
-| coder | Codex, Claude Code, pi, or any CLI | Codex gpt-6.2-sol, medium | CLI, model, effort | `roles/coder.md` |
-| tester | Codex, Claude Code, pi, or any CLI | Codex gpt-6.2-sol, medium | CLI, model, effort | `roles/tester.md` |
-| reviewer (full branch review) | Claude Code | Sonnet, high effort | model, effort | `claude/agents/reviewer.md` |
+| coder | Codex, Claude Code, pi, or any CLI | Codex gpt-6.3-astra, medium | CLI, model, effort | `roles/coder.md` |
+| tester | Codex, Claude Code, pi, or any CLI | Codex gpt-6.3-astra, medium | CLI, model, effort | `roles/tester.md` |
+| reviewer (full branch review) | Codex, Claude Code, pi, or any CLI | Codex gpt-6.3-astra, high | CLI, model, effort | `roles/reviewer.md` |
 | git (worktree setup, commits, push + draft PR) | Claude Code | Haiku | model | `claude/agents/git.md` |
 
-The orchestrator, reviewer and git agent stay on Claude Code: they use Claude Code agent definitions and skills, and the push/PR approval gate is a Claude Code permission file.
+The orchestrator and git agent stay on Claude Code: they use Claude Code agent definitions, and the push/PR approval gate is a Claude Code permission file.
 
-Coder and tester instructions are plain Markdown in `roles/`. The orchestrator pastes the role file at the top of every task, so they work with any CLI. For a **custom** CLI, give the command that starts it interactively; rex-teams appends the task prompt as the last argument, and the worker must report back the way the task's rex-teams instructions say.
+Coder, tester and reviewer instructions are plain Markdown in `roles/`. The orchestrator pastes the role file at the top of every task, so they work with any CLI. For a **custom** CLI, give the command that starts it interactively; rex-teams appends the task prompt as the last argument, and the worker must report back the way the task's rex-teams instructions say.
 
 Your answers are saved in `~/.config/software-factory/config.sh`. The launch commands the orchestrator uses are generated into `~/.config/software-factory/workers.md`.
 

@@ -38,9 +38,9 @@ For "address review comments on PR #N", read the comments with `gh`, find that P
 
 ## Worker launch commands
 
-Read `~/.config/software-factory/workers.md` (or `$XDG_CONFIG_HOME/software-factory/workers.md`) once at the start. It holds the factory repo path, each role's role file (coder, tester) or agent (reviewer, git) and its exact launch command, as the user configured them with `install.sh`. If it's missing, tell the user to run `install.sh` and stop.
+Read `~/.config/software-factory/workers.md` (or `$XDG_CONFIG_HOME/software-factory/workers.md`) once at the start. It holds the factory repo path, each role's role file (coder, tester, reviewer) or agent (git) and its exact launch command, as the user configured them with `install.sh`. If it's missing, tell the user to run `install.sh` and stop.
 
-Write each task file **outside the repo**, in the state folder: `<state folder>/<n>-<role>.md`. For coder and tester, the task file is the role file's full text, then the brief. A tester task starts with its mode (`contract` or `verify`). Then spawn the worker in a pane beside you:
+Write each task file **outside the repo**, in the state folder: `<state folder>/<n>-<role>.md`. For coder, tester and reviewer, the task file is the role file's full text, then the brief. A tester task starts with its mode (`contract` or `verify`). Then spawn the worker in a pane beside you:
 
 ```sh
 rex do ~/.agents/skills/rex-teams/scripts/spawn.lua name=<role>-<n> cwd=<request worktree> task=<task file> split=right command="<command from workers.md>"
